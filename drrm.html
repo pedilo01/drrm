@@ -314,6 +314,176 @@
             margin-top: 10px;
         }
         
+        /* Photo Upload Styles */
+        .photo-upload-section {
+            background-color: #f8fbff;
+            padding: 25px;
+            border-radius: 8px;
+            margin-top: 20px;
+            border: 2px dashed #2a5298;
+        }
+        
+        .upload-instructions {
+            margin-bottom: 20px;
+            color: #555;
+        }
+        
+        .upload-instructions ul {
+            margin-left: 20px;
+            margin-top: 10px;
+        }
+        
+        .upload-instructions li {
+            margin-bottom: 5px;
+        }
+        
+        .upload-area {
+            border: 2px dashed #aaa;
+            border-radius: 8px;
+            padding: 40px 20px;
+            text-align: center;
+            background-color: white;
+            cursor: pointer;
+            transition: all 0.3s;
+            margin-bottom: 20px;
+        }
+        
+        .upload-area:hover {
+            border-color: #2a5298;
+            background-color: #f0f7ff;
+        }
+        
+        .upload-area.dragover {
+            border-color: #2a5298;
+            background-color: #e8f4ff;
+            transform: scale(1.02);
+        }
+        
+        .upload-icon {
+            font-size: 3rem;
+            color: #2a5298;
+            margin-bottom: 15px;
+        }
+        
+        .upload-text {
+            font-size: 1.1rem;
+            margin-bottom: 10px;
+            color: #333;
+        }
+        
+        .upload-subtext {
+            color: #666;
+            margin-bottom: 15px;
+        }
+        
+        .browse-btn {
+            background-color: #2a5298;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            padding: 10px 25px;
+            cursor: pointer;
+            font-size: 1rem;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .file-input {
+            display: none;
+        }
+        
+        .preview-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+            gap: 15px;
+            margin-top: 20px;
+        }
+        
+        .photo-preview {
+            position: relative;
+            border-radius: 6px;
+            overflow: hidden;
+            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.1);
+            height: 150px;
+        }
+        
+        .photo-preview img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+        
+        .photo-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.5);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            opacity: 0;
+            transition: opacity 0.3s;
+        }
+        
+        .photo-preview:hover .photo-overlay {
+            opacity: 1;
+        }
+        
+        .remove-photo {
+            background-color: #e74c3c;
+            color: white;
+            border: none;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            font-size: 1.2rem;
+        }
+        
+        .photo-info {
+            padding: 10px;
+            background-color: white;
+            border-top: 1px solid #eee;
+            font-size: 0.8rem;
+            color: #666;
+        }
+        
+        .upload-progress {
+            height: 6px;
+            background-color: #e0e0e0;
+            border-radius: 3px;
+            margin-top: 10px;
+            overflow: hidden;
+            display: none;
+        }
+        
+        .progress-bar {
+            height: 100%;
+            background-color: #4CAF50;
+            width: 0%;
+            transition: width 0.3s;
+        }
+        
+        .upload-status {
+            margin-top: 10px;
+            font-size: 0.9rem;
+            display: none;
+        }
+        
+        .upload-status.success {
+            color: #4CAF50;
+        }
+        
+        .upload-status.error {
+            color: #e74c3c;
+        }
+        
         .btn {
             padding: 14px 28px;
             border: none;
@@ -497,6 +667,10 @@
             .incident-category {
                 min-width: 100%;
             }
+            
+            .preview-container {
+                grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+            }
         }
     </style>
 </head>
@@ -525,7 +699,7 @@
         <div class="alert-banner">
             <i class="fas fa-exclamation-triangle"></i>
             <div>
-                <strong>Important:</strong> Use this form to report any incident, disaster, or accident affecting your school. All reports will be sent directly to the DRRM Division of DepEd Silay City.
+                <strong>Important:</strong> Photos uploaded as evidence should be clear, relevant to the incident, and should not contain sensitive personal information. Maximum file size: 5MB per photo. Maximum 10 photos per report.
             </div>
         </div>
         
@@ -552,12 +726,16 @@
             </div>
             <div class="step" id="step4">
                 <div class="step-circle">4</div>
+                <div class="step-label">Photo Evidence</div>
+            </div>
+            <div class="step" id="step5">
+                <div class="step-circle">5</div>
                 <div class="step-label">School Information</div>
             </div>
         </div>
         
         <div class="form-container">
-            <form id="incidentForm" action="submit_incident.php" method="POST">
+            <form id="incidentForm" action="submit_incident.php" method="POST" enctype="multipart/form-data">
                 <!-- Step 1: Incident Category -->
                 <div class="form-section active" id="section1">
                     <h2 class="form-title"><i class="fas fa-filter"></i> 1. Select Incident Category</h2>
@@ -883,9 +1061,71 @@
                     </div>
                 </div>
                 
-                <!-- Step 4: School Information -->
+                <!-- Step 4: Photo Evidence -->
                 <div class="form-section" id="section4">
-                    <h2 class="form-title"><i class="fas fa-school"></i> 4. School Information</h2>
+                    <h2 class="form-title"><i class="fas fa-camera"></i> 4. Photo Evidence (Optional but Recommended)</h2>
+                    
+                    <div class="form-group">
+                        <div class="photo-upload-section">
+                            <div class="upload-instructions">
+                                <h3 style="color: #2a5298; margin-bottom: 10px;">
+                                    <i class="fas fa-info-circle"></i> Upload Photos as Evidence
+                                </h3>
+                                <p>Photos help DRRM Division assess the incident accurately. Please follow these guidelines:</p>
+                                <ul>
+                                    <li>Upload clear, well-lit photos of the incident</li>
+                                    <li>Maximum file size: <strong>5MB per photo</strong></li>
+                                    <li>Maximum number of photos: <strong>10</strong></li>
+                                    <li>Accepted formats: JPG, JPEG, PNG, GIF</li>
+                                    <li>Do not include sensitive personal information in photos</li>
+                                    <li>Photos should be relevant to the reported incident</li>
+                                </ul>
+                            </div>
+                            
+                            <div class="upload-area" id="uploadArea">
+                                <div class="upload-icon">
+                                    <i class="fas fa-cloud-upload-alt"></i>
+                                </div>
+                                <div class="upload-text">Drag & Drop Photos Here</div>
+                                <div class="upload-subtext">or click to browse files</div>
+                                <button type="button" class="browse-btn" id="browseBtn">
+                                    <i class="fas fa-folder-open"></i> Browse Files
+                                </button>
+                                <input type="file" id="photoInput" class="file-input" accept="image/*" multiple>
+                            </div>
+                            
+                            <div class="upload-progress" id="uploadProgress">
+                                <div class="progress-bar" id="progressBar"></div>
+                            </div>
+                            
+                            <div class="upload-status" id="uploadStatus"></div>
+                            
+                            <div class="preview-container" id="previewContainer">
+                                <!-- Photo previews will be added here -->
+                            </div>
+                            
+                            <input type="hidden" id="uploadedPhotos" name="uploadedPhotos" value="">
+                        </div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="photoDescription">Photo Descriptions/Notes</label>
+                        <textarea id="photoDescription" name="photoDescription" rows="3" placeholder="Add any notes about the uploaded photos (e.g., what each photo shows, when it was taken, etc.)..."></textarea>
+                    </div>
+                    
+                    <div class="navigation-buttons">
+                        <button type="button" class="btn btn-reset" id="backToStep3">
+                            <i class="fas fa-arrow-left"></i> Back
+                        </button>
+                        <button type="button" class="btn btn-submit" id="nextToStep5">
+                            Next <i class="fas fa-arrow-right"></i>
+                        </button>
+                    </div>
+                </div>
+                
+                <!-- Step 5: School Information -->
+                <div class="form-section" id="section5">
+                    <h2 class="form-title"><i class="fas fa-school"></i> 5. School Information</h2>
                     
                     <div class="form-group">
                         <div class="form-row">
@@ -965,7 +1205,7 @@
                     </div>
                     
                     <div class="form-actions">
-                        <button type="button" class="btn btn-reset" id="backToStep3">
+                        <button type="button" class="btn btn-reset" id="backToStep4">
                             <i class="fas fa-arrow-left"></i> Back
                         </button>
                         <button type="submit" class="btn btn-submit">
@@ -1090,6 +1330,10 @@
         // Global variables
         let currentStep = 1;
         let affectedPersonCount = 0;
+        let uploadedFiles = [];
+        const MAX_FILES = 10;
+        const MAX_FILE_SIZE = 5 * 1024 * 1024; // 5MB in bytes
+        const ALLOWED_TYPES = ['image/jpeg', 'image/jpg', 'image/png', 'image/gif'];
         
         // Set default date and time
         document.addEventListener('DOMContentLoaded', function() {
@@ -1105,6 +1349,9 @@
             
             // Initialize district dropdown
             initializeDistricts();
+            
+            // Initialize photo upload functionality
+            initializePhotoUpload();
         });
         
         // Incident category selection
@@ -1264,6 +1511,11 @@
             navigateToStep(4);
         });
         
+        document.getElementById('nextToStep5').addEventListener('click', function() {
+            // Photo upload is optional, so no validation needed
+            navigateToStep(5);
+        });
+        
         // Back navigation
         document.getElementById('backToStep1').addEventListener('click', function() {
             navigateToStep(1);
@@ -1275,6 +1527,10 @@
         
         document.getElementById('backToStep3').addEventListener('click', function() {
             navigateToStep(3);
+        });
+        
+        document.getElementById('backToStep4').addEventListener('click', function() {
+            navigateToStep(4);
         });
         
         // Navigation function
@@ -1334,6 +1590,183 @@
             });
         }
         
+        // Photo upload functionality
+        function initializePhotoUpload() {
+            const uploadArea = document.getElementById('uploadArea');
+            const browseBtn = document.getElementById('browseBtn');
+            const photoInput = document.getElementById('photoInput');
+            const previewContainer = document.getElementById('previewContainer');
+            const uploadedPhotosInput = document.getElementById('uploadedPhotos');
+            
+            // Click on upload area to trigger file input
+            uploadArea.addEventListener('click', function(e) {
+                if (e.target !== browseBtn) {
+                    photoInput.click();
+                }
+            });
+            
+            // Click on browse button
+            browseBtn.addEventListener('click', function() {
+                photoInput.click();
+            });
+            
+            // File input change event
+            photoInput.addEventListener('change', handleFileSelect);
+            
+            // Drag and drop events
+            uploadArea.addEventListener('dragover', function(e) {
+                e.preventDefault();
+                uploadArea.classList.add('dragover');
+            });
+            
+            uploadArea.addEventListener('dragleave', function() {
+                uploadArea.classList.remove('dragover');
+            });
+            
+            uploadArea.addEventListener('drop', function(e) {
+                e.preventDefault();
+                uploadArea.classList.remove('dragover');
+                
+                if (e.dataTransfer.files.length) {
+                    handleFileSelect({ target: { files: e.dataTransfer.files } });
+                }
+            });
+            
+            // Handle file selection
+            function handleFileSelect(e) {
+                const files = Array.from(e.target.files);
+                
+                // Check total file count
+                if (uploadedFiles.length + files.length > MAX_FILES) {
+                    showUploadStatus(`Maximum ${MAX_FILES} photos allowed. You can upload ${MAX_FILES - uploadedFiles.length} more.`, 'error');
+                    return;
+                }
+                
+                // Process each file
+                files.forEach(file => {
+                    // Validate file
+                    if (!validateFile(file)) return;
+                    
+                    // Add to uploaded files array
+                    uploadedFiles.push(file);
+                    
+                    // Create preview
+                    createPreview(file);
+                });
+                
+                // Update hidden input with file names
+                updateUploadedPhotosInput();
+                
+                // Clear file input
+                photoInput.value = '';
+            }
+            
+            // Validate file
+            function validateFile(file) {
+                // Check file type
+                if (!ALLOWED_TYPES.includes(file.type)) {
+                    showUploadStatus(`File "${file.name}" is not a supported image format. Please upload JPG, PNG, or GIF files.`, 'error');
+                    return false;
+                }
+                
+                // Check file size
+                if (file.size > MAX_FILE_SIZE) {
+                    showUploadStatus(`File "${file.name}" is too large. Maximum size is 5MB.`, 'error');
+                    return false;
+                }
+                
+                return true;
+            }
+            
+            // Create preview for uploaded file
+            function createPreview(file) {
+                const reader = new FileReader();
+                
+                reader.onload = function(e) {
+                    const preview = document.createElement('div');
+                    preview.className = 'photo-preview';
+                    preview.setAttribute('data-filename', file.name);
+                    
+                    const img = document.createElement('img');
+                    img.src = e.target.result;
+                    img.alt = 'Incident photo evidence';
+                    
+                    const overlay = document.createElement('div');
+                    overlay.className = 'photo-overlay';
+                    
+                    const removeBtn = document.createElement('button');
+                    removeBtn.className = 'remove-photo';
+                    removeBtn.innerHTML = '<i class="fas fa-times"></i>';
+                    removeBtn.title = 'Remove photo';
+                    
+                    removeBtn.addEventListener('click', function() {
+                        removePhoto(file.name);
+                        preview.remove();
+                    });
+                    
+                    overlay.appendChild(removeBtn);
+                    
+                    const info = document.createElement('div');
+                    info.className = 'photo-info';
+                    info.textContent = `${file.name} (${formatFileSize(file.size)})`;
+                    
+                    preview.appendChild(img);
+                    preview.appendChild(overlay);
+                    preview.appendChild(info);
+                    
+                    previewContainer.appendChild(preview);
+                };
+                
+                reader.readAsDataURL(file);
+            }
+            
+            // Remove photo from uploaded files
+            function removePhoto(filename) {
+                uploadedFiles = uploadedFiles.filter(file => file.name !== filename);
+                updateUploadedPhotosInput();
+                showUploadStatus(`Photo "${filename}" removed.`, 'success');
+            }
+            
+            // Update hidden input with file names
+            function updateUploadedPhotosInput() {
+                const fileNames = uploadedFiles.map(file => file.name);
+                uploadedPhotosInput.value = JSON.stringify(fileNames);
+                
+                // Show upload status
+                if (uploadedFiles.length > 0) {
+                    showUploadStatus(`${uploadedFiles.length} photo(s) ready for upload.`, 'success');
+                } else {
+                    showUploadStatus('No photos selected.', 'info');
+                }
+            }
+            
+            // Show upload status
+            function showUploadStatus(message, type) {
+                const statusElement = document.getElementById('uploadStatus');
+                statusElement.textContent = message;
+                statusElement.className = 'upload-status ' + type;
+                statusElement.style.display = 'block';
+                
+                // Hide after 5 seconds for success/info messages
+                if (type !== 'error') {
+                    setTimeout(() => {
+                        statusElement.style.display = 'none';
+                    }, 5000);
+                }
+            }
+            
+            // Format file size
+            function formatFileSize(bytes) {
+                if (bytes === 0) return '0 Bytes';
+                
+                const k = 1024;
+                const sizes = ['Bytes', 'KB', 'MB', 'GB'];
+                const i = Math.floor(Math.log(bytes) / Math.log(k));
+                
+                return parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + ' ' + sizes[i];
+            }
+        }
+        
         // Form submission
         document.getElementById('incidentForm').addEventListener('submit', function(e) {
             e.preventDefault();
@@ -1354,15 +1787,55 @@
             // Show loading state
             const submitBtn = document.querySelector('.btn-submit[type="submit"]');
             const originalText = submitBtn.innerHTML;
-            submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Submitting...';
+            submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Uploading & Submitting...';
             submitBtn.disabled = true;
+            
+            // Show upload progress
+            const progressBar = document.getElementById('progressBar');
+            const uploadProgress = document.getElementById('uploadProgress');
+            const uploadStatus = document.getElementById('uploadStatus');
+            
+            uploadProgress.style.display = 'block';
+            progressBar.style.width = '0%';
+            uploadStatus.textContent = 'Starting upload...';
+            uploadStatus.className = 'upload-status';
+            uploadStatus.style.display = 'block';
+            
+            // Create FormData for file upload
+            const formData = new FormData(document.getElementById('incidentForm'));
+            
+            // Add all uploaded files to FormData
+            uploadedFiles.forEach((file, index) => {
+                formData.append(`incidentPhotos[]`, file);
+            });
             
             // Generate a reference ID
             const refId = 'DRRM-' + Date.now().toString().slice(-6) + 
                          Math.random().toString(36).substring(2, 5).toUpperCase();
             
-            // Simulate submission (in real implementation, this would be AJAX)
+            // Add reference ID to form data
+            formData.append('referenceId', refId);
+            
+            // Simulate upload progress (in real implementation, this would be AJAX with progress events)
+            let progress = 0;
+            const progressInterval = setInterval(() => {
+                progress += 10;
+                progressBar.style.width = progress + '%';
+                
+                if (progress >= 90) {
+                    clearInterval(progressInterval);
+                    uploadStatus.textContent = 'Processing report...';
+                }
+            }, 200);
+            
+            // In a real implementation, this would be an AJAX call to the PHP backend
+            // For this demo, we'll simulate a successful submission
             setTimeout(function() {
+                clearInterval(progressInterval);
+                progressBar.style.width = '100%';
+                uploadStatus.textContent = 'Upload complete!';
+                uploadStatus.className = 'upload-status success';
+                
                 // Show success message
                 document.getElementById('refId').textContent = refId;
                 document.getElementById('successMessage').style.display = 'block';
@@ -1372,21 +1845,32 @@
                 submitBtn.innerHTML = originalText;
                 submitBtn.disabled = false;
                 
+                // Hide progress bar
+                setTimeout(() => {
+                    uploadProgress.style.display = 'none';
+                    uploadStatus.style.display = 'none';
+                }, 2000);
+                
                 // Show confirmation modal
                 document.getElementById('modalRefId').textContent = refId;
                 document.getElementById('confirmationModal').style.display = 'flex';
                 
                 // Log data for demo
-                const formData = new FormData(document.getElementById('incidentForm'));
-                const data = Object.fromEntries(formData);
-                console.log('Incident Report Data:', data);
+                const formDataObj = {};
+                for (let [key, value] of formData.entries()) {
+                    if (key !== 'incidentPhotos[]') {
+                        formDataObj[key] = value;
+                    }
+                }
+                console.log('Incident Report Data:', formDataObj);
+                console.log('Number of photos:', uploadedFiles.length);
                 console.log('Reference ID:', refId);
                 
                 // In a real implementation, submit the form
                 // For this demo, we'll just show success
                 // this.submit(); // Uncomment to actually submit the form
                 
-            }, 1500);
+            }, 3000);
         });
         
         // Modal buttons
@@ -1417,6 +1901,13 @@
             // Clear affected persons
             document.getElementById('affectedPersonsContainer').innerHTML = '';
             affectedPersonCount = 0;
+            
+            // Clear uploaded photos
+            uploadedFiles = [];
+            document.getElementById('previewContainer').innerHTML = '';
+            document.getElementById('uploadedPhotos').value = '';
+            document.getElementById('uploadProgress').style.display = 'none';
+            document.getElementById('uploadStatus').style.display = 'none';
             
             // Hide messages
             document.getElementById('successMessage').style.display = 'none';
